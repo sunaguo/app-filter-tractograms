@@ -1,0 +1,13 @@
+#!/bin/bash
+#PBS -l nodes=1:ppn=1,walltime=0:30:00,vmem=16gb
+#PBS -N app-subsample-tractograms
+#PBS -V
+
+set -e
+
+# the brainlife dipy container provides python3 with nibabel, numpy and scipy
+time singularity exec -e docker://brainlife/dipy:1.1.1 python3 main.py
+
+[ -s ./subsampled_track/track.tck ] && echo "complete!" && exit 0
+echo "something went wrong. check derivatives"
+exit 1

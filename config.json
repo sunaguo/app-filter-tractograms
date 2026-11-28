@@ -1,0 +1,8 @@
+{
+    "track": "testdata/track.tck",
+    "classification": "testdata/classification.mat",
+    "n_streamlines": 50,
+    "tracts": "",
+    "save_per_tract": true,
+    "seed": 1
+}

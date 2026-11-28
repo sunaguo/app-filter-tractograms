@@ -1,0 +1,23 @@
+{
+  "name": "app-subsample-tractograms",
+  "desc": "Randomly subsample streamlines from a tractogram, either from the whole tractogram or from each tract of a white matter classification.",
+  "inputs": [
+    {"id": "track", "desc": "Tractogram to subsample", "datatype": "neuro/track/tck", "optional": false},
+    {"id": "classification", "desc": "White matter classification (wmc). If given, streamlines are subsampled within each tract.", "datatype": "neuro/wmc", "optional": true}
+  ],
+  "outputs": [
+    {"id": "subsampled_track", "desc": "Subsampled tractogram (track.tck)", "datatype": "neuro/track/tck", "subdir": "subsampled_track", "archive": true},
+    {"id": "classification", "desc": "White matter classification matching the subsampled tractogram (same tract names/IDs as the input). Only produced when a classification is given.", "datatype": "neuro/wmc", "optional": true, "archive": true},
+    {"id": "tracts_tck", "desc": "Per-tract subsampled tck files (only if save_per_tract)", "datatype": "neuro/tcks", "optional": true, "archive": true}
+  ],
+  "config": {
+    "n_streamlines": {"type": "integer", "optional": true, "description": "Number of streamlines to sample (per tract if a classification is given). Takes precedence over percentage."},
+    "percentage": {"type": "number", "optional": true, "description": "Percentage (0-100] of the original streamlines to sample (per tract if a classification is given)."},
+    "tracts": {"type": "string", "optional": true, "description": "Comma-separated tract IDs (1-based) or names to subsample. Empty = all tracts. Only used with a classification."},
+    "save_per_tract": {"type": "boolean", "default": false, "description": "Also write one tck per tract to tracts_tck/."},
+    "seed": {"type": "integer", "optional": true, "description": "Random seed for reproducibility."}
+  },
+  "github": "brainlife/app-subsample-tractograms",
+  "label": "Subsample Tractogram",
+  "retry": false
+}
