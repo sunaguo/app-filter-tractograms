@@ -27,7 +27,7 @@
 | Output | Datatype | Description |
 |---|---|---|
 | `subsampled_track` | `neuro/track/tck` | `subsampled_track/track.tck`, the subsampled tractogram. Also contains `summary.json` with input/output counts per tract. |
-| `classification` | `neuro/wmc` | New `classification.mat` for the subsampled tractogram (same tract names and IDs as the input), plus the remaining files of the input wmc (tract JSONs, VTK surfaces) copied unchanged. |
+| `classification` | `neuro/wmc` | New `classification.mat` for the subsampled tractogram (same tract names and IDs as the input), `tracts/*.json` and `tracts/tracts.json` for the subsampled streamlines (at most 1000 per tract, for visualization), and the remaining files of the input wmc (VTK surfaces) copied unchanged. |
 | `tracts_tck` | `neuro/tcks` | One subsampled `.tck` per tract. Only if `save_per_tract` is set. |
 
 <details>
@@ -41,7 +41,7 @@
 | `save_per_tract` | boolean | `false` | Also write one tck per tract to `tracts_tck/`. |
 | `seed` | integer | random | Random seed for reproducible sampling. |
 
-One of `n_streamlines` or `percentage` is required. A tract with fewer streamlines than requested keeps all of them. The JSON files copied with the classification still describe the original tracts, not the subsample.
+One of `n_streamlines` or `percentage` is required. A tract with fewer streamlines than requested keeps all of them.  Tracts left out by `tracts` are removed from `tracts/` and `tracts/tracts.json` (`classification.mat` keeps all names and IDs).
 
 </details>
 
@@ -84,7 +84,8 @@ subsampled_track/
 └── summary.json
 classification/         only with a classification
 ├── classification.mat  index for the subsampled streamlines
-└── ...                 other files copied from the input wmc
+├── tracts/             rewritten for the subsample, selected tracts only
+└── surfaces/           copied from the input wmc
 tracts_tck/             only with save_per_tract
 └── <tract>.tck
 ```

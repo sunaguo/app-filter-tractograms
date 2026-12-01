@@ -2,7 +2,7 @@
     "track": "testdata/track.tck",
     "classification": "testdata/classification.mat",
     "n_streamlines": 50,
-    "tracts": "",
+    "tracts": "1,2,3",
     "save_per_tract": true,
     "seed": 1
 }

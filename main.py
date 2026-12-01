@@ -81,8 +81,48 @@ def copy_wmc_extras(src, dst):
         for f in files:
             if f == "classification.mat" and rel == ".":
                 continue
+            # per-tract coordinate files are rewritten for the subsample (write_tract_jsons), as is tracts.json
+            if rel == "tracts" and (f == "tracts.json" or re.fullmatch(r"\d+\.json", f)):
+                continue
             os.makedirs(os.path.join(dst, rel), exist_ok=True)
             shutil.copy2(os.path.join(root, f), os.path.join(dst, rel, f))
+
+
+def write_tract_jsons(src, dst, names, ids, index, streamlines, rng, max_fibers=1000):
+    """Write dst/tracts/<id>.json (visualization coordinates) for the subsampled tractogram.
+
+    ids: selected tract IDs; other tracts are omitted from tracts/ and tracts.json.
+    index: tract ID per output streamline; streamlines: the output streamlines.
+    Same format as the input wmc: {"name", "color", "coords": [[ (3, N) streamline, ... ]]},
+    at most max_fibers streamlines per tract, coordinates in mm rounded to 3 decimals.
+    Name/color/filename come from the input tracts/tracts.json when available.
+    """
+    if not os.path.isdir(src):
+        src = os.path.dirname(os.path.abspath(src))
+    meta = []
+    p = os.path.join(src, "tracts", "tracts.json")
+    if os.path.exists(p):
+        with open(p) as f:
+            meta = json.load(f)
+    colors = np.random.RandomState(0).rand(len(names), 3)
+    tdir = os.path.join(dst, "tracts")
+    os.makedirs(tdir, exist_ok=True)
+    entries = []
+    for i, name in enumerate(names, start=1):
+        if i not in ids:
+            continue
+        m = meta[i - 1] if i - 1 < len(meta) else {}
+        color = m.get("color", [round(float(c), 6) for c in colors[i - 1]])
+        fname = m.get("filename", "%d.json" % i)
+        members = np.where(index == i)[0]
+        if len(members) > max_fibers:
+            members = np.sort(rng.choice(members, max_fibers, replace=False))
+        coords = [np.round(streamlines[j].T, 3).tolist() for j in members]
+        with open(os.path.join(tdir, fname), "w") as f:
+            json.dump({"name": name, "color": color, "coords": [coords]}, f)
+        entries.append({"name": name, "color": color, "filename": fname})
+    with open(os.path.join(tdir, "tracts.json"), "w") as f:
+        json.dump(entries, f)
 
 
 def save_tck(streamlines, path, header=None):
@@ -158,6 +198,8 @@ def main():
         savemat(os.path.join("classification", "classification.mat"), {
             "classification": {"names": np.array(names, dtype=object), "index": new_index}})
         print("wrote classification/classification.mat")
+        write_tract_jsons(wmc, "classification", names, ids, index[all_sel], streamlines[all_sel], rng)
+        print("wrote classification/tracts/*.json")
 
     with open(os.path.join(outdir, "summary.json"), "w") as f:
         json.dump({
